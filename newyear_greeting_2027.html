@@ -1,0 +1,368 @@
+html_code = """<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to 2027! 🎆</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #ffffff;
+            text-align: center;
+        }
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+        .container {
+            position: relative;
+            z-index: 2;
+            width: 90%;
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 215, 0, 0.35);
+            border-radius: 24px;
+            padding: 2.5rem 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.65), 0 0 30px rgba(255, 215, 0, 0.15);
+        }
+        h1, h2 {
+            font-family: 'Cinzel', serif;
+            background: linear-gradient(45deg, #ffd700, #fff8dc, #ffb700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        #entry-screen {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        #entry-screen h2 { font-size: 1.85rem; margin-bottom: 0.75rem; }
+        #entry-screen p { color: #cbd5e1; font-size: 0.95rem; margin-bottom: 1.5rem; }
+        input {
+            width: 100%;
+            padding: 0.9rem 1.2rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 215, 0, 0.4);
+            background: rgba(15, 23, 42, 0.8);
+            color: #fff;
+            font-size: 1rem;
+            text-align: center;
+            outline: none;
+            margin-bottom: 1.2rem;
+            transition: border-color 0.3s;
+        }
+        input:focus { border-color: #ffd700; }
+        button {
+            width: 100%;
+            padding: 0.95rem;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+            color: #090a0f;
+            font-weight: 600;
+            font-size: 1.05rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(251, 191, 36, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        button:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(251, 191, 36, 0.6); }
+        #card-screen {
+            display: none;
+            width: 100%;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            animation: reveal 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.35rem 1rem;
+            border-radius: 999px;
+            background: rgba(255, 215, 0, 0.15);
+            border: 1px solid rgba(255, 215, 0, 0.4);
+            color: #ffd700;
+            font-size: 0.8rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+        #friend-display {
+            font-size: 2rem;
+            margin-bottom: 0.25rem;
+            text-transform: capitalize;
+        }
+        .year-title {
+            font-size: 1.45rem;
+            color: #f8fafc;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        .divider {
+            height: 1px;
+            width: 65%;
+            margin: 1rem auto;
+            background: linear-gradient(90deg, transparent, #ffd700, transparent);
+        }
+        .wish-text {
+            font-size: 1.05rem;
+            line-height: 1.8;
+            color: #e2e8f0;
+            margin: 0.5rem auto;
+            text-align: center;
+        }
+        .highlight { color: #ffd700; font-weight: 600; }
+        .sender {
+            margin-top: 1.2rem;
+            font-size: 1.1rem;
+            color: #ffd700;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        .tap-hint { font-size: 0.78rem; color: #94a3b8; margin-top: 1rem; }
+        @keyframes reveal {
+            from { opacity: 0; transform: scale(0.9) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="fireworks"></canvas>
+
+    <div class="container">
+        <div id="entry-screen">
+            <h2>✨ A Special 2027 Surprise ✨</h2>
+            <p>Enter your name below to open your New Year greeting card.</p>
+            <input type="text" id="nameInput" placeholder="Enter your name..." autocomplete="off">
+            <button onclick="openCard()">Open Greeting Card 🎆</button>
+        </div>
+
+        <div id="card-screen">
+            <div class="badge">✨ Bye Bye 2026 • Hello 2027 ✨</div>
+            <h1 id="friend-display">Dear Friend</h1>
+            <div class="year-title">Welcome to 2027! 🥂</div>
+            <div class="divider"></div>
+            <p class="wish-text">
+                As we step into <span class="highlight">2027</span>, I just want to wish that <span class="highlight">our friendship continues just like this forever</span>.
+            </p>
+            <p class="wish-text">
+                Wishing you a Happy New Year 2027! May this year bring <span class="highlight">good health, huge success, peace, and nothing but good things</span> in everything you do.
+            </p>
+            <div class="divider"></div>
+            <div class="sender">— Warm Wishes from Tripurna ✨</div>
+            <p class="tap-hint">Tap anywhere on the screen for more fireworks & sound! 🔊</p>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('fireworks');
+        const ctx = canvas.getContext('2d');
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+        let particles = [];
+        let celebrationActive = false;
+        let audioCtx = null;
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        // Synthesized firework boom + crackle sound using Web Audio API
+        function playBoomSound() {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                const now = audioCtx.currentTime;
+
+                // 1. Deep Boom (Low-frequency oscillator drop)
+                const osc = audioCtx.createOscillator();
+                const oscGain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(140, now);
+                osc.frequency.exponentialRampToValueAtTime(28, now + 0.45);
+
+                oscGain.gain.setValueAtTime(0.6, now);
+                oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+
+                osc.connect(oscGain);
+                oscGain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.5);
+
+                // 2. Sparkle / Crackle Burst (Filtered white noise)
+                const bufferSize = audioCtx.sampleRate * 0.6;
+                const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = noiseBuffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = Math.random() * 2 - 1;
+                }
+
+                const noise = audioCtx.createBufferSource();
+                noise.buffer = noiseBuffer;
+
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(1100, now);
+                filter.Q.value = 0.8;
+
+                const noiseGain = audioCtx.createGain();
+                noiseGain.gain.setValueAtTime(0.35, now);
+                noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+
+                noise.connect(filter);
+                filter.connect(noiseGain);
+                noiseGain.connect(audioCtx.destination);
+                noise.start(now);
+            } catch (e) {
+                // Ignore if browser blocks audio before interaction
+            }
+        }
+
+        class Particle {
+            constructor(x, y, color, velocity, decay) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                this.velocity = velocity;
+                this.alpha = 1;
+                this.decay = decay;
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 2.5, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = this.color;
+                ctx.fill();
+                ctx.restore();
+            }
+            update() {
+                this.velocity.x *= 0.98;
+                this.velocity.y *= 0.98;
+                this.velocity.y += 0.04;
+                this.x += this.velocity.x;
+                this.y += this.velocity.y;
+                this.alpha -= this.decay;
+            }
+        }
+
+        function createFirework(x, y, withSound = true) {
+            if (withSound) playBoomSound();
+            const colors = ['#ffd700', '#ff4d4d', '#00f2fe', '#ff6ec7', '#7cff01', '#ffffff'];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const particleCount = 65;
+            for (let i = 0; i < particleCount; i++) {
+                const angle = (Math.PI * 2 / particleCount) * i;
+                const speed = Math.random() * 5 + 1.5;
+                particles.push(new Particle(
+                    x, y, color,
+                    { x: Math.cos(angle) * speed, y: Math.sin(angle) * speed },
+                    Math.random() * 0.015 + 0.01
+                ));
+            }
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            ctx.fillStyle = 'rgba(9, 10, 15, 0.2)';
+            ctx.fillRect(0, 0, width, height);
+
+            if (celebrationActive && Math.random() < 0.05) {
+                createFirework(
+                    Math.random() * width * 0.8 + width * 0.1,
+                    Math.random() * height * 0.5 + height * 0.1,
+                    true
+                );
+            }
+
+            particles.forEach((p, index) => {
+                if (p.alpha <= 0) {
+                    particles.splice(index, 1);
+                } else {
+                    p.update();
+                    p.draw();
+                }
+            });
+        }
+
+        animate();
+
+        function openCard() {
+            const input = document.getElementById('nameInput').value.trim();
+            if (!input) {
+                alert("Please enter your name first! 😊");
+                return;
+            }
+
+            // Unlock audio context immediately on user button click
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            document.getElementById('friend-display').textContent = "Happy New Year, " + input + "!";
+            document.getElementById('entry-screen').style.display = 'none';
+            document.getElementById('card-screen').style.display = 'flex';
+            celebrationActive = true;
+
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    createFirework(
+                        Math.random() * width * 0.7 + width * 0.15,
+                        Math.random() * height * 0.4 + height * 0.15,
+                        true
+                    );
+                }, i * 350);
+            }
+        }
+
+        document.addEventListener('click', (e) => {
+            if (celebrationActive && e.target.tagName !== 'BUTTON') {
+                createFirework(e.clientX, e.clientY, true);
+            }
+        });
+
+        document.getElementById('nameInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') openCard();
+        });
+    </script>
+</body>
+</html>
+"""
+
+with open("New_Year_2027_Card.html", "w", encoding="utf-8") as f:
+  f.write(html_code)
+
+print("Success! 'New_Year_2027_Card.html' has been created.")
